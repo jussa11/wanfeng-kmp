@@ -6,8 +6,30 @@ on:
     branches: [main, master]
 
 jobs:
-  build-framework:
+  verify-kotlin:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download Gradle 8.7
+        run: |
+          curl -sSL -o gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q gradle.zip
+          echo "$PWD/gradle-8.7/bin" >> $GITHUB_PATH
+
+      # 在 Linux 上验证共享层 Kotlin 代码能通过编译前端（不链接 Apple framework）
+      - name: Compile shared Kotlin metadata
+        run: gradle :shared:compileKotlinMetadata :shared:compileKotlinAndroid --no-daemon --stacktrace
+
+  build-framework:
+    runs-on: macos-14
+    needs: verify-kotlin
     steps:
       - uses: actions/checkout@v4
 

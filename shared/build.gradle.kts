@@ -14,6 +14,17 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
+    // 供 SwiftUI 引用的 framework 配置（声明后才会生成 link*Framework* task）
+    iosX64().binaries.framework {
+        baseName = "Shared"
+    }
+    iosArm64().binaries.framework {
+        baseName = "Shared"
+    }
+    iosSimulatorArm64().binaries.framework {
+        baseName = "Shared"
+    }
+
     sourceSets {
         val commonMain by getting {
             dependencies {
