@@ -25,7 +25,7 @@ jobs:
 
       # 在 Linux 上验证共享层 Kotlin 代码能通过编译前端（不链接 Apple framework）
       - name: Compile shared Kotlin metadata
-        run: gradle :shared:compileKotlinMetadata :shared:compileKotlinAndroid --no-daemon --stacktrace
+        run: gradle :shared:compileKotlinMetadata :shared:compileDebugKotlinAndroid --no-daemon --stacktrace
 
   build-framework:
     runs-on: macos-14
