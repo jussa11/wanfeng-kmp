@@ -1,0 +1,4 @@
+name: Runner Diag
+on: workflow_dispatch
+jobs:/n  diag:/n    runs-on: ubuntu-latest
+    steps:/n      - run: echo UBUNTU_RUNNER_OK
