@@ -1,0 +1,45 @@
+name: Build iOS Shared Framework
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-framework:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download Gradle 8.7
+        run: |
+          curl -sSL -o gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q gradle.zip
+          echo "$PWD/gradle-8.7/bin" >> $GITHUB_PATH
+
+      - name: Build iOS frameworks (device + simulator)
+        run: |
+          gradle :shared:linkReleaseFrameworkIosArm64 --no-daemon --stacktrace
+          gradle :shared:linkDebugFrameworkIosSimulatorArm64 --no-daemon --stacktrace
+
+      - name: Verify framework output
+        run: |
+          echo "=== device framework ==="
+          ls -la shared/build/bin/iosArm64/releaseFramework/Shared.framework/Shared
+          echo "=== simulator framework ==="
+          ls -la shared/build/bin/iosSimulatorArm64/debugFramework/Shared.framework/Shared
+          file shared/build/bin/iosArm64/releaseFramework/Shared.framework/Shared
+
+      - name: Upload frameworks
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-frameworks
+          path: |
+            shared/build/bin/iosArm64/releaseFramework/Shared.framework/**
+            shared/build/bin/iosSimulatorArm64/debugFramework/Shared.framework/**
